@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: ./backend
+    container_name: csv-chat-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MODEL=${MODEL:-claude-3-5-haiku-20241022}
+      - FALLBACK_MODEL=${FALLBACK_MODEL:-gpt-4o-mini}
+      - MAX_FILE_SIZE_MB=15
+      - SESSION_TTL_SECONDS=3600
+      - LOG_LEVEL=INFO
+      - CORS_ORIGINS=http://localhost:3000
+    networks:
+      - csv-chat-network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # baked into the client bundle; must be reachable from the browser
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: csv-chat-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - csv-chat-network
+
+networks:
+  csv-chat-network:
+    driver: bridge
